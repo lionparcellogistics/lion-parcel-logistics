@@ -351,6 +351,16 @@ async function logoutCustomer() {
   alert("You have logged out successfully.");
   window.location.reload();
 }
+  async function checkCustomerLogin() {
+  const { data: { session } } =
+    await customerClient.auth.getSession();
+
+  if (session) {
+    document.getElementById("message").textContent =
+      "You are already logged in. Please continue to your dashboard.";
+  }
+}
+ checkCustomerLogin(); 
   
 </script>
 
