@@ -1,16 +1,293 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Customer Portal | LION PARCEL LOGISTICS</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      background: #171717;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 460px;
+      margin: 35px auto;
+      padding: 25px;
+      background: #222;
+      border: 1px solid #D6A83B;
+      border-radius: 12px;
+    }
+
+    h1 {
+      color: #D6A83B;
+      text-align: center;
+      font-size: 25px;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 20px;
+    }
+
+    p {
+      text-align: center;
+      color: #ccc;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      color: #D6A83B;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px;
+      margin-top: 7px;
+      border: 1px solid #555;
+      border-radius: 6px;
+      background: #333;
+      color: white;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 18px;
+      background: #D6A83B;
+      color: #171717;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .switch {
+      color: #D6A83B;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    #message {
+      margin-top: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      color: #aaa;
+      margin-top: 25px;
+      font-size: 12px;
+    }
+  </style>
 </head>
+
 <body>
+
+<div class="container">
 
   <h1>LION PARCEL LOGISTICS</h1>
   <h2>Customer Portal</h2>
+  <p>Manage your consignments with confidence.</p>
 
-  <p>Welcome to our customer portal.</p>
+  <div id="registerSection">
+
+    <h2>Create Your Account</h2>
+
+    <label>Account Type</label>
+    <select id="accountType" onchange="updateAccountFields()">
+      <option value="individual">Individual Customer</option>
+      <option value="business">Business Customer</option>
+    </select>
+
+    <label>Your Full Name</label>
+    <input id="fullName" type="text" placeholder="Enter your full name">
+
+    <div id="businessField" class="hidden">
+      <label>Business Name</label>
+      <input id="businessName" type="text" placeholder="Enter business name">
+    </div>
+
+    <label>Email Address</label>
+    <input id="registerEmail" type="email" placeholder="Enter email address">
+
+    <label>Password</label>
+    <input id="registerPassword" type="password" placeholder="Create password">
+
+    <button onclick="registerCustomer()">Create Account</button>
+
+    <p>
+      Already registered?
+      <span class="switch" onclick="showLogin()">Log in</span>
+    </p>
+
+  </div>
+
+  <div id="loginSection" class="hidden">
+
+    <h2>Customer Login</h2>
+
+    <label>Email Address</label>
+    <input id="loginEmail" type="email" placeholder="Enter email address">
+
+    <label>Password</label>
+    <input id="loginPassword" type="password" placeholder="Enter password">
+
+    <button onclick="loginCustomer()">Log In</button>
+
+    <p>
+      New customer?
+      <span class="switch" onclick="showRegister()">Create an account</span>
+    </p>
+
+  </div>
+
+  <p id="message"></p>
+
+</div>
+
+<footer>
+  LION PARCEL LOGISTICS | Powered by DE ØFFICIAL
+</footer>
+
+<script>
+
+const SUPABASE_URL = "https://akgllzmlmgsnssaupubm.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_xTmdIAeYf3zdI1jLLOJNlw_MZvA-nFt";
+
+const customerClient = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function updateAccountFields() {
+
+  var type = document.getElementById("accountType").value;
+
+  document.getElementById("businessField").classList.toggle(
+    "hidden",
+    type !== "business"
+  );
+
+}
+
+function showLogin() {
+
+  document.getElementById("registerSection").classList.add("hidden");
+  document.getElementById("loginSection").classList.remove("hidden");
+  document.getElementById("message").textContent = "";
+
+}
+
+function showRegister() {
+
+  document.getElementById("loginSection").classList.add("hidden");
+  document.getElementById("registerSection").classList.remove("hidden");
+  document.getElementById("message").textContent = "";
+
+}
+
+async function registerCustomer() {
+
+  var type = document.getElementById("accountType").value;
+  var fullName = document.getElementById("fullName").value.trim();
+  var businessName = document.getElementById("businessName").value.trim();
+  var email = document.getElementById("registerEmail").value.trim();
+  var password = document.getElementById("registerPassword").value;
+
+  var message = document.getElementById("message");
+
+  if (!fullName || !email || !password) {
+    message.textContent = "Please complete all required fields.";
+    return;
+  }
+
+  if (type === "business" && !businessName) {
+    message.textContent = "Please enter your business name.";
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = "Your password must contain at least 8 characters.";
+    return;
+  }
+
+  message.textContent = "Creating your account...";
+
+  var { data, error } = await customerClient.auth.signUp({
+    email: email,
+    password: password,
+    options: {
+      emailRedirectTo: "https://lion-parcel-logistics-sqb6.netlify.app/customer.html",
+      data: {
+        account_type: type,
+        full_name: fullName,
+        business_name: type === "business" ? businessName : null
+      }
+    }
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent =
+    "Registration submitted! Please check your email and confirm your account before logging in.";
+
+}
+
+async function loginCustomer() {
+
+  var email = document.getElementById("loginEmail").value.trim();
+  var password = document.getElementById("loginPassword").value;
+
+  var message = document.getElementById("message");
+
+  if (!email || !password) {
+    message.textContent = "Enter your email and password.";
+    return;
+  }
+
+  message.textContent = "Logging in...";
+
+  var { data, error } = await customerClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent =
+    "Login successful! Your customer dashboard is the next step we will build.";
+
+}
+
+</script>
 
 </body>
 </html>
+
