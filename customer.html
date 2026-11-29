@@ -339,6 +339,50 @@ if (!shipments || shipments.length === 0) {
 }
   
 }
+  async function loadCustomerDashboard() {
+  var message = document.getElementById("message");
+
+  var { data: { user }, error: userError } =
+    await customerClient.auth.getUser();
+
+  if (userError || !user) {
+    message.textContent = "Please log in again.";
+    return;
+  }
+
+  var { data: shipments, error: shipmentError } =
+    await customerClient
+      .from("Consignment")
+      .select("*")
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false });
+
+  if (shipmentError) {
+    message.textContent = shipmentError.message;
+    return;
+  }
+
+  message.textContent = "";
+
+  var dashboard = document.getElementById("dashboard");
+
+  dashboard.innerHTML = "<h2>MY SHIPMENTS</h2>";
+
+  if (!shipments || shipments.length === 0) {
+    dashboard.innerHTML += "<p>You have no shipments yet.</p>";
+  } else {
+    shipments.forEach(function(item) {
+      dashboard.innerHTML += `
+        <div style="background:#222; padding:15px; margin:12px 0; border-radius:8px; color:white;">
+          <h3>${item.reference}</h3>
+          <p>Status: ${item.status}</p>
+          <p>From: ${item.collection_location}</p>
+          <p>To: ${item.destination}</p>
+        </div>
+      `;
+    });
+  }
+}
 async function logoutCustomer() {
   const { error } = await customerClient.auth.signOut();
 
@@ -357,7 +401,9 @@ async function logoutCustomer() {
 
   if (session) {
     document.getElementById("message").textContent =
-      "You are already logged in. Please continue to your dashboard.";
+      "Welcome back! Loading your shipments...";
+
+await loadCustomerDashboard();
   }
 }
  checkCustomerLogin(); 
