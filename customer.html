@@ -353,7 +353,7 @@ if (!shipments || shipments.length === 0) {
   var { data: shipments, error: shipmentError } =
     await customerClient
       .from("Consignment")
-      .select("*")
+      .select("reference,status,collection_location,destination,created_at")
       .eq("customer_id", user.id)
       .order("created_at", { ascending: false });
 
