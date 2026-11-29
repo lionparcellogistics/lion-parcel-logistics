@@ -339,7 +339,19 @@ if (!shipments || shipments.length === 0) {
 }
   
 }
+async function logoutCustomer() {
+  const { error } = await customerClient.auth.signOut();
 
+  if (error) {
+    alert("Logout failed: " + error.message);
+    return;
+  }
+
+  document.getElementById("dashboard").innerHTML = "";
+  alert("You have logged out successfully.");
+  window.location.reload();
+}
+  
 </script>
 
 </body>
