@@ -350,7 +350,11 @@ async function logoutCustomer() {
     return;
   }
 
-  document.getElementById("dashboard").innerHTML = "";
+  var dashboard = document.getElementById("dashboard");
+
+if (dashboard) {
+  dashboard.innerHTML = "";
+}
   alert("You have logged out successfully.");
   window.location.reload();
 }
