@@ -289,7 +289,7 @@ async function loginCustomer() {
     return;
   }
 
-  message.textContent = "Loading your shipments...";
+  await loadCustomerDashboard();
 
 var { data: { user }, error: userError } =
   await customerClient.auth.getUser();
