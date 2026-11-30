@@ -302,6 +302,7 @@ async function loginCustomer() {
     message.textContent = "Please log in again.";
     return;
   }
+    document.getElementById("logoutButton").classList.remove("hidden");
 
   var { data: shipments, error: shipmentError } =
     await customerClient
