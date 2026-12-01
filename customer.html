@@ -388,6 +388,13 @@ async function loginCustomer() {
 
   message.textContent = "Registering shipment...";
 
+    var button = document.querySelector(
+  'button[onclick="registerCustomerShipment()"]'
+);
+
+button.disabled = true;
+button.textContent = "PLEASE WAIT...";
+    
   var { data, error } = await customerClient.rpc(
     "create_customer_consignment",
     {
@@ -400,8 +407,11 @@ async function loginCustomer() {
   );
 
   if (error) {
-    message.textContent = "Registration failed: " + error.message;
-    return;
+  message.textContent = "Registration failed: " + error.message;
+  button.disabled = false;
+  button.textContent = "REGISTER SHIPMENT";
+  return;
+}
   }
 
   message.textContent =
