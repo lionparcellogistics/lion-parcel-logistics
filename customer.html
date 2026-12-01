@@ -372,7 +372,8 @@ async function loginCustomer() {
     });
   }
 }
-  async function registerCustomerShipment() {
+  
+async function registerCustomerShipment() {
   var message = document.getElementById("shipmentMessage");
 
   var sender = document.getElementById("senderName").value.trim();
@@ -386,38 +387,48 @@ async function loginCustomer() {
     return;
   }
 
-  message.textContent = "Registering shipment...";
-
-    var button = document.querySelector(
-  'button[onclick="registerCustomerShipment()"]'
-);
-
-button.disabled = true;
-button.textContent = "PLEASE WAIT...";
-    
-  var { data, error } = await customerClient.rpc(
-    "create_customer_consignment",
-    {
-      p_sender_name: sender,
-      p_receiver_name: receiver,
-      p_parcel_description: parcel,
-      p_collection_location: collection,
-      p_destination: destination
-    }
+  var button = document.querySelector(
+    'button[onclick="registerCustomerShipment()"]'
   );
 
-  if (error) {
-  message.textContent = "Registration failed: " + error.message;
-  button.disabled = false;
-  button.textContent = "REGISTER SHIPMENT";
-  return;
-}
+  message.textContent = "Registering shipment...";
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
+
+  try {
+    var { data, error } = await customerClient.rpc(
+      "create_customer_consignment",
+      {
+        p_sender_name: sender,
+        p_receiver_name: receiver,
+        p_parcel_description: parcel,
+        p_collection_location: collection,
+        p_destination: destination
+      }
+    );
+
+    if (error) {
+      message.textContent = "Registration failed: " + error.message;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      message.textContent = "Registration failed. Please try again.";
+      return;
+    }
+
+    message.textContent =
+      "Shipment registered successfully! Reference: " + data[0].reference;
+
+    await loadCustomerDashboard();
+
+  } catch (err) {
+    message.textContent = "An unexpected error occurred: " + err.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "REGISTER SHIPMENT";
   }
-
-  message.textContent =
-    "Shipment registered successfully! Reference: " + data[0].reference;
-
-  await loadCustomerDashboard();
 }
   
 async function logoutCustomer() {
