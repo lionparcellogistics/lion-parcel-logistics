@@ -328,7 +328,34 @@ async function loginCustomer() {
   document.body.appendChild(dashboard);
 }
     
-  dashboard.innerHTML = "<h2>MY SHIPMENTS</h2>";
+  dashboard.innerHTML = `
+  <h2>REGISTER NEW SHIPMENT</h2>
+
+  <label>Sender Name</label>
+  <input id="senderName" type="text" placeholder="Sender name">
+
+  <label>Receiver Name</label>
+  <input id="receiverName" type="text" placeholder="Receiver name">
+
+  <label>Parcel Description</label>
+  <input id="parcelDescription" type="text" placeholder="Describe your parcel">
+
+  <label>Collection Location</label>
+  <input id="collectionLocation" type="text" placeholder="Where is the parcel collected?">
+
+  <label>Destination</label>
+  <input id="destination" type="text" placeholder="Where is the parcel going?">
+
+  <button onclick="registerCustomerShipment()">
+    REGISTER SHIPMENT
+  </button>
+
+  <p id="shipmentMessage"></p>
+
+  <hr>
+
+  <h2>MY SHIPMENTS</h2>
+`;
 
   if (!shipments || shipments.length === 0) {
     dashboard.innerHTML += "<p>You have no shipments yet.</p>";
@@ -345,6 +372,44 @@ async function loginCustomer() {
     });
   }
 }
+  async function registerCustomerShipment() {
+  var message = document.getElementById("shipmentMessage");
+
+  var sender = document.getElementById("senderName").value.trim();
+  var receiver = document.getElementById("receiverName").value.trim();
+  var parcel = document.getElementById("parcelDescription").value.trim();
+  var collection = document.getElementById("collectionLocation").value.trim();
+  var destination = document.getElementById("destination").value.trim();
+
+  if (!sender || !receiver || !parcel || !collection || !destination) {
+    message.textContent = "Please complete all shipment details.";
+    return;
+  }
+
+  message.textContent = "Registering shipment...";
+
+  var { data, error } = await customerClient.rpc(
+    "create_customer_consignment",
+    {
+      p_sender_name: sender,
+      p_receiver_name: receiver,
+      p_parcel_description: parcel,
+      p_collection_location: collection,
+      p_destination: destination
+    }
+  );
+
+  if (error) {
+    message.textContent = "Registration failed: " + error.message;
+    return;
+  }
+
+  message.textContent =
+    "Shipment registered successfully! Reference: " + data[0].reference;
+
+  await loadCustomerDashboard();
+}
+  
 async function logoutCustomer() {
   const { error } = await customerClient.auth.signOut();
 
