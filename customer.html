@@ -305,7 +305,9 @@ async function loginCustomer() {
     return;
   }
     document.getElementById("logoutButton").classList.remove("hidden");
-
+   document.getElementById("registerSection").classList.add("hidden");
+document.getElementById("loginSection").classList.add("hidden");
+    
   var { data: shipments, error: shipmentError } =
     await customerClient
       .from("Consignment")
@@ -457,11 +459,6 @@ if (dashboard) {
 
 await loadCustomerDashboard();
 
-document.getElementById("senderName").value = "";
-document.getElementById("receiverName").value = "";
-document.getElementById("parcelDescription").value = "";
-document.getElementById("collectionLocation").value = "";
-document.getElementById("destination").value = "";
   }
 }
  checkCustomerLogin(); 
