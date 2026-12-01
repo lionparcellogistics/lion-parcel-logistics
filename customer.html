@@ -435,6 +435,12 @@ if (dashboard) {
       "Welcome back! Loading your shipments...";
 
 await loadCustomerDashboard();
+
+document.getElementById("senderName").value = "";
+document.getElementById("receiverName").value = "";
+document.getElementById("parcelDescription").value = "";
+document.getElementById("collectionLocation").value = "";
+document.getElementById("destination").value = "";
   }
 }
  checkCustomerLogin(); 
