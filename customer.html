@@ -4,35 +4,253 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111" id="themeColor">
 <title>Customer Portal | LION PARCEL LOGISTICS</title>
+
+<script>
+(function () {
+  let saved = "system";
+
+  try {
+    saved = localStorage.getItem("lpl-theme") || "system";
+  } catch (e) {}
+
+  const dark = window.matchMedia &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+  const theme = saved === "system"
+    ? (dark ? "dark" : "light")
+    : saved;
+
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.themePreference = saved;
+})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:20px 12px;background:#171717;color:white;font-family:Arial,sans-serif}
-.container{max-width:520px;margin:25px auto;padding:22px;background:#222;border:1px solid #D6A83B;border-radius:12px}
-h1,h2{color:#D6A83B;text-align:center}
-h1{font-size:24px}
-p{text-align:center;color:#ccc;line-height:1.6;overflow-wrap:anywhere}
-label{display:block;margin-top:14px;color:#D6A83B;font-weight:bold}
-input,select{width:100%;padding:13px;margin-top:7px;border:1px solid #777;border-radius:6px;background:#333;color:white;font-size:16px}
-button{width:100%;padding:14px;margin-top:16px;background:#D6A83B;color:#171717;border:0;border-radius:6px;font-weight:bold;font-size:15px;cursor:pointer}
-button:disabled{opacity:.6}
-.switch{color:#D6A83B;text-decoration:underline;cursor:pointer}
-.hidden{display:none!important}
-#message{overflow-wrap:anywhere}
-.shipment{background:#292929;border:1px solid #D6A83B;border-radius:9px;padding:15px;margin:15px 0}
-.shipment h3{color:#D6A83B;text-align:center}
-.shipment p{text-align:left}
-.qr{background:white;padding:12px;margin:12px auto;width:max-content;max-width:100%;border-radius:8px}
-.qrLabel{font-size:12px;color:#D6A83B}
-footer{text-align:center;color:#aaa;margin:30px 0 10px;font-size:12px}
+:root {
+  --gold: #D6A83B;
+  --gold-dark: #9A7418;
+  --page-bg: #171717;
+  --container-bg: #222222;
+  --input-bg: #333333;
+  --shipment-bg: #292929;
+  --text: #FFFFFF;
+  --muted: #CCCCCC;
+  --border: #D6A83B;
+  --success: #22C55E;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --page-bg: #F5F6F8;
+  --container-bg: #FFFFFF;
+  --input-bg: #FFFFFF;
+  --shipment-bg: #F5F6F8;
+  --text: #202124;
+  --muted: #62666D;
+  --border: #B88920;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #171717;
+  --container-bg: #222222;
+  --input-bg: #333333;
+  --shipment-bg: #292929;
+  --text: #FFFFFF;
+  --muted: #CCCCCC;
+  --border: #D6A83B;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px 12px;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  transition: background .25s ease, color .25s ease;
+}
+
+.theme-bar {
+  max-width: 520px;
+  margin: 12px auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.theme-bar label {
+  margin: 0;
+  color: var(--text);
+}
+
+#themeSelect {
+  width: auto;
+  max-width: 160px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--container-bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.container {
+  max-width: 520px;
+  margin: 25px auto;
+  padding: 22px;
+  background: var(--container-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: background .25s ease, border-color .25s ease;
+}
+
+h1, h2 {
+  color: var(--gold);
+  text-align: center;
+}
+
+h1 {
+  font-size: 24px;
+}
+
+p {
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+label {
+  display: block;
+  margin-top: 14px;
+  color: var(--gold);
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin-top: 7px;
+  border: 1px solid #888888;
+  border-radius: 6px;
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: .8;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 16px;
+  background: var(--gold);
+  color: #171717;
+  border: 0;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.switch {
+  color: var(--gold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#message {
+  overflow-wrap: anywhere;
+}
+
+.shipment {
+  background: var(--shipment-bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 15px;
+  margin: 15px 0;
+}
+
+.shipment h3 {
+  color: var(--gold);
+  text-align: center;
+}
+
+.shipment p {
+  text-align: left;
+}
+
+.qr {
+  background: white;
+  padding: 12px;
+  margin: 12px auto;
+  width: max-content;
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.qrLabel {
+  font-size: 12px;
+  color: var(--gold);
+  text-align: center !important;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 22px 0;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  margin: 30px 0 10px;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 18px 15px;
+  }
+}
 </style>
 </head>
 
 <body>
+
+<div class="theme-bar">
+  <label for="themeSelect">Appearance</label>
+  <select id="themeSelect" aria-label="Choose website appearance">
+    <option value="system">System</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+</div>
 
 <div class="container">
 <h1>LION PARCEL LOGISTICS</h1>
@@ -94,6 +312,63 @@ const SUPABASE_KEY = "sb_publishable_xTmdIAeYf3zdI1jLLOJNlw_MZvA-nFt";
 
 const customerClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+/* THEME SYSTEM */
+
+const themeSelect = document.getElementById("themeSelect");
+const themeColor = document.getElementById("themeColor");
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+function applyTheme(preference) {
+  let actualTheme = preference;
+
+  if (preference === "system") {
+    actualTheme = systemTheme.matches ? "dark" : "light";
+  }
+
+  document.documentElement.dataset.theme = actualTheme;
+  document.documentElement.dataset.themePreference = preference;
+
+  themeSelect.value = preference;
+
+  themeColor.setAttribute(
+    "content",
+    actualTheme === "dark" ? "#171717" : "#F5F6F8"
+  );
+
+  try {
+    localStorage.setItem("lpl-theme", preference);
+  } catch (error) {
+    console.warn("Theme preference could not be saved.");
+  }
+}
+
+let savedTheme = "system";
+
+try {
+  savedTheme = localStorage.getItem("lpl-theme") || "system";
+} catch (error) {}
+
+if (!["system", "light", "dark"].includes(savedTheme)) {
+  savedTheme = "system";
+}
+
+themeSelect.addEventListener("change", function () {
+  applyTheme(this.value);
+});
+
+systemTheme.addEventListener("change", function () {
+  const preference =
+    document.documentElement.dataset.themePreference || "system";
+
+  if (preference === "system") {
+    applyTheme("system");
+  }
+});
+
+applyTheme(savedTheme);
+
+/* CUSTOMER PORTAL FUNCTIONS */
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
@@ -109,7 +384,11 @@ function verificationURL(reference, token) {
 
 function updateAccountFields() {
   const type = document.getElementById("accountType").value;
-  document.getElementById("businessField").classList.toggle("hidden", type !== "business");
+
+  document.getElementById("businessField").classList.toggle(
+    "hidden",
+    type !== "business"
+  );
 }
 
 function showLogin() {
@@ -182,7 +461,10 @@ async function loginCustomer() {
 
   message.textContent = "Logging in...";
 
-  const { error } = await customerClient.auth.signInWithPassword({ email, password });
+  const { error } = await customerClient.auth.signInWithPassword({
+    email,
+    password
+  });
 
   if (error) {
     message.textContent = error.message;
@@ -195,7 +477,10 @@ async function loginCustomer() {
 async function loadCustomerDashboard() {
   const message = document.getElementById("message");
 
-  const { data: { user }, error: userError } = await customerClient.auth.getUser();
+  const {
+    data: { user },
+    error: userError
+  } = await customerClient.auth.getUser();
 
   if (userError || !user) {
     message.textContent = "Please log in again.";
@@ -247,7 +532,10 @@ async function loadCustomerDashboard() {
   `;
 
   if (!shipments || shipments.length === 0) {
-    dashboard.insertAdjacentHTML("beforeend", "<p>You have no shipments yet.</p>");
+    dashboard.insertAdjacentHTML(
+      "beforeend",
+      "<p>You have no shipments yet.</p>"
+    );
     return;
   }
 
@@ -303,18 +591,25 @@ async function registerCustomerShipment() {
   message.textContent = "Registering shipment...";
 
   try {
-    const { data, error } = await customerClient.rpc("create_customer_consignment", {
-      p_sender_name: sender,
-      p_receiver_name: receiver,
-      p_parcel_description: parcel,
-      p_collection_location: collection,
-      p_destination: destination
-    });
+    const { data, error } = await customerClient.rpc(
+      "create_customer_consignment",
+      {
+        p_sender_name: sender,
+        p_receiver_name: receiver,
+        p_parcel_description: parcel,
+        p_collection_location: collection,
+        p_destination: destination
+      }
+    );
 
     if (error) throw error;
-    if (!data || !data.length) throw new Error("No shipment record was returned.");
 
-    message.textContent = "Shipment registered successfully! Reference: " + data[0].reference;
+    if (!data || !data.length) {
+      throw new Error("No shipment record was returned.");
+    }
+
+    message.textContent =
+      "Shipment registered successfully! Reference: " + data[0].reference;
 
     await loadCustomerDashboard();
 
@@ -322,6 +617,7 @@ async function registerCustomerShipment() {
     message.textContent = "Registration failed: " + error.message;
   } finally {
     const newButton = document.getElementById("shipmentButton");
+
     if (newButton) {
       newButton.disabled = false;
       newButton.textContent = "REGISTER SHIPMENT";
@@ -344,7 +640,9 @@ async function checkCustomerLogin() {
   const { data: { session } } = await customerClient.auth.getSession();
 
   if (session) {
-    document.getElementById("message").textContent = "Welcome back! Loading your shipments...";
+    document.getElementById("message").textContent =
+      "Welcome back! Loading your shipments...";
+
     await loadCustomerDashboard();
   }
 }
