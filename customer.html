@@ -2,228 +2,135 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Customer Portal | LION PARCEL LOGISTICS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Portal | LION PARCEL LOGISTICS</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 25px 15px;
-      background: #171717;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-
-    .container {
-      max-width: 460px;
-      margin: 35px auto;
-      padding: 25px;
-      background: #222;
-      border: 1px solid #D6A83B;
-      border-radius: 12px;
-    }
-
-    h1 {
-      color: #D6A83B;
-      text-align: center;
-      font-size: 25px;
-    }
-
-    h2 {
-      text-align: center;
-      font-size: 20px;
-    }
-
-    p {
-      text-align: center;
-      color: #ccc;
-      line-height: 1.5;
-    }
-
-    label {
-      display: block;
-      margin-top: 15px;
-      color: #D6A83B;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 13px;
-      margin-top: 7px;
-      border: 1px solid #555;
-      border-radius: 6px;
-      background: #333;
-      color: white;
-      font-size: 15px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 18px;
-      background: #D6A83B;
-      color: #171717;
-      border: none;
-      border-radius: 6px;
-      font-weight: bold;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    .switch {
-      color: #D6A83B;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    #message {
-      margin-top: 18px;
-      overflow-wrap: anywhere;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    footer {
-      text-align: center;
-      color: #aaa;
-      margin-top: 25px;
-      font-size: 12px;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 12px;background:#171717;color:white;font-family:Arial,sans-serif}
+.container{max-width:520px;margin:25px auto;padding:22px;background:#222;border:1px solid #D6A83B;border-radius:12px}
+h1,h2{color:#D6A83B;text-align:center}
+h1{font-size:24px}
+p{text-align:center;color:#ccc;line-height:1.6;overflow-wrap:anywhere}
+label{display:block;margin-top:14px;color:#D6A83B;font-weight:bold}
+input,select{width:100%;padding:13px;margin-top:7px;border:1px solid #777;border-radius:6px;background:#333;color:white;font-size:16px}
+button{width:100%;padding:14px;margin-top:16px;background:#D6A83B;color:#171717;border:0;border-radius:6px;font-weight:bold;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6}
+.switch{color:#D6A83B;text-decoration:underline;cursor:pointer}
+.hidden{display:none!important}
+#message{overflow-wrap:anywhere}
+.shipment{background:#292929;border:1px solid #D6A83B;border-radius:9px;padding:15px;margin:15px 0}
+.shipment h3{color:#D6A83B;text-align:center}
+.shipment p{text-align:left}
+.qr{background:white;padding:12px;margin:12px auto;width:max-content;max-width:100%;border-radius:8px}
+.qrLabel{font-size:12px;color:#D6A83B}
+footer{text-align:center;color:#aaa;margin:30px 0 10px;font-size:12px}
+</style>
 </head>
 
 <body>
-  
-<div id="dashboard"></div>
-  
-  <button id="logoutButton" class="hidden" onclick="logoutCustomer()"
-style="background:#D6A83B; color:#171717; padding:12px 25px;
-border:none; border-radius:6px; font-weight:bold; cursor:pointer;">
-LOG OUT
-</button>
-  
+
 <div class="container">
+<h1>LION PARCEL LOGISTICS</h1>
+<h2>Customer Portal</h2>
+<p>Manage your consignments with confidence.</p>
 
-  <h1>LION PARCEL LOGISTICS</h1>
-  <h2>Customer Portal</h2>
-  <p>Manage your consignments with confidence.</p>
+<div id="registerSection">
+<h2>Create Your Account</h2>
 
-  <div id="registerSection">
+<label>Account Type</label>
+<select id="accountType" onchange="updateAccountFields()">
+<option value="individual">Individual Customer</option>
+<option value="business">Business Customer</option>
+</select>
 
-    <h2>Create Your Account</h2>
+<label>Your Full Name</label>
+<input id="fullName" placeholder="Enter your full name">
 
-    <label>Account Type</label>
-    <select id="accountType" onchange="updateAccountFields()">
-      <option value="individual">Individual Customer</option>
-      <option value="business">Business Customer</option>
-    </select>
-
-    <label>Your Full Name</label>
-    <input id="fullName" type="text" placeholder="Enter your full name">
-
-    <div id="businessField" class="hidden">
-      <label>Business Name</label>
-      <input id="businessName" type="text" placeholder="Enter business name">
-    </div>
-
-    <label>Email Address</label>
-    <input id="registerEmail" type="email" placeholder="Enter email address">
-
-    <label>Password</label>
-    <input id="registerPassword" type="password" placeholder="Create password">
-
-    <button onclick="registerCustomer()">Create Account</button>
-
-    <p>
-      Already registered?
-      <span class="switch" onclick="showLogin()">Log in</span>
-    </p>
-
-  </div>
-
-  <div id="loginSection" class="hidden">
-
-    <h2>Customer Login</h2>
-
-    <label>Email Address</label>
-    <input id="loginEmail" type="email" placeholder="Enter email address">
-
-    <label>Password</label>
-    <input id="loginPassword" type="password" placeholder="Enter password">
-
-    <button onclick="loginCustomer()">Log In</button>
-
-    <p>
-      New customer?
-      <span class="switch" onclick="showRegister()">Create an account</span>
-    </p>
-
-  </div>
-
-  <p id="message"></p>
-
+<div id="businessField" class="hidden">
+<label>Business Name</label>
+<input id="businessName" placeholder="Enter business name">
 </div>
 
-<footer>
-  LION PARCEL LOGISTICS | Powered by DE ØFFICIAL
-</footer>
-  
+<label>Email Address</label>
+<input id="registerEmail" type="email" placeholder="Enter email address">
+
+<label>Password</label>
+<input id="registerPassword" type="password" placeholder="Create password">
+
+<button onclick="registerCustomer()">CREATE ACCOUNT</button>
+
+<p>Already registered? <span class="switch" onclick="showLogin()">Log in</span></p>
+</div>
+
+<div id="loginSection" class="hidden">
+<h2>Customer Login</h2>
+<label>Email Address</label>
+<input id="loginEmail" type="email" placeholder="Enter email address">
+
+<label>Password</label>
+<input id="loginPassword" type="password" placeholder="Enter password">
+
+<button onclick="loginCustomer()">LOG IN</button>
+<p>New customer? <span class="switch" onclick="showRegister()">Create an account</span></p>
+</div>
+
+<p id="message"></p>
+</div>
+
+<div id="dashboard" class="container hidden"></div>
+
+<button id="logoutButton" class="hidden" onclick="logoutCustomer()" style="max-width:520px;margin:0 auto;display:block">LOG OUT</button>
+
+<footer>LION PARCEL LOGISTICS | Powered by DE ØFFICIAL</footer>
+
 <script>
-
 const SUPABASE_URL = "https://akgllzmlmgsnssaupubm.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_xTmdIAeYf3zdI1jLLOJNlw_MZvA-nFt";
 
-const customerClient = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const customerClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+
+function verificationURL(reference, token) {
+  const url = new URL("/", window.location.origin);
+  url.searchParams.set("reference", reference);
+  url.searchParams.set("token", token);
+  return url.toString();
+}
 
 function updateAccountFields() {
-
-  var type = document.getElementById("accountType").value;
-
-  document.getElementById("businessField").classList.toggle(
-    "hidden",
-    type !== "business"
-  );
-
+  const type = document.getElementById("accountType").value;
+  document.getElementById("businessField").classList.toggle("hidden", type !== "business");
 }
 
 function showLogin() {
-
   document.getElementById("registerSection").classList.add("hidden");
   document.getElementById("loginSection").classList.remove("hidden");
   document.getElementById("message").textContent = "";
-
 }
 
 function showRegister() {
-
   document.getElementById("loginSection").classList.add("hidden");
   document.getElementById("registerSection").classList.remove("hidden");
   document.getElementById("message").textContent = "";
-
 }
 
 async function registerCustomer() {
-
-  var type = document.getElementById("accountType").value;
-  var fullName = document.getElementById("fullName").value.trim();
-  var businessName = document.getElementById("businessName").value.trim();
-  var email = document.getElementById("registerEmail").value.trim();
-  var password = document.getElementById("registerPassword").value;
-
-  var message = document.getElementById("message");
+  const type = document.getElementById("accountType").value;
+  const fullName = document.getElementById("fullName").value.trim();
+  const businessName = document.getElementById("businessName").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+  const message = document.getElementById("message");
 
   if (!fullName || !email || !password) {
     message.textContent = "Please complete all required fields.";
@@ -242,11 +149,11 @@ async function registerCustomer() {
 
   message.textContent = "Creating your account...";
 
-  var { data, error } = await customerClient.auth.signUp({
-    email: email,
-    password: password,
+  const { error } = await customerClient.auth.signUp({
+    email,
+    password,
     options: {
-      emailRedirectTo: "https://lion-parcel-logistics-sqb6.netlify.app/customer.html",
+      emailRedirectTo: window.location.origin + "/customer.html",
       data: {
         account_type: type,
         full_name: fullName,
@@ -260,17 +167,13 @@ async function registerCustomer() {
     return;
   }
 
-  message.textContent =
-    "Registration submitted! Please check your email and confirm your account before logging in.";
-
+  message.textContent = "Registration submitted! Check your email and confirm your account before logging in.";
 }
 
 async function loginCustomer() {
-
-  var email = document.getElementById("loginEmail").value.trim();
-  var password = document.getElementById("loginPassword").value;
-
-  var message = document.getElementById("message");
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("message");
 
   if (!email || !password) {
     message.textContent = "Enter your email and password.";
@@ -279,10 +182,7 @@ async function loginCustomer() {
 
   message.textContent = "Logging in...";
 
-  var { data, error } = await customerClient.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
+  const { error } = await customerClient.auth.signInWithPassword({ email, password });
 
   if (error) {
     message.textContent = error.message;
@@ -290,147 +190,145 @@ async function loginCustomer() {
   }
 
   await loadCustomerDashboard();
-  
 }
-  async function loadCustomerDashboard() {
-  var message = document.getElementById("message");
 
-  var { data: { user }, error: userError } =
-    await customerClient.auth.getUser();
+async function loadCustomerDashboard() {
+  const message = document.getElementById("message");
+
+  const { data: { user }, error: userError } = await customerClient.auth.getUser();
 
   if (userError || !user) {
     message.textContent = "Please log in again.";
     return;
   }
-    document.getElementById("logoutButton").classList.remove("hidden");
-   document.getElementById("registerSection").classList.add("hidden");
-document.getElementById("loginSection").classList.add("hidden");
-    
-  var { data: shipments, error: shipmentError } =
-    await customerClient
-      .from("Consignment")
-      .select("reference,status,collection_location,destination,created_at")
-      .eq("customer_id", user.id)
-      .order("created_at", { ascending: false });
 
-  if (shipmentError) {
-    message.textContent = shipmentError.message;
+  document.getElementById("registerSection").classList.add("hidden");
+  document.getElementById("loginSection").classList.add("hidden");
+  document.getElementById("logoutButton").classList.remove("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  const { data: shipments, error } = await customerClient
+    .from("Consignment")
+    .select("reference,status,collection_location,destination,created_at,verification_token")
+    .eq("customer_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    message.textContent = "Unable to load shipments: " + error.message;
     return;
   }
 
   message.textContent = "";
 
-  var dashboard = document.getElementById("dashboard");
+  const dashboard = document.getElementById("dashboard");
 
-  if (!dashboard) {
-  dashboard = document.createElement("div");
-  dashboard.id = "dashboard";
-  document.body.appendChild(dashboard);
-}
-    
   dashboard.innerHTML = `
-  <h2>REGISTER NEW SHIPMENT</h2>
+    <h2>REGISTER NEW SHIPMENT</h2>
 
-  <label>Sender Name</label>
-  <input id="senderName" type="text" placeholder="Sender name">
+    <label>Sender Name</label>
+    <input id="senderName" placeholder="Sender name">
 
-  <label>Receiver Name</label>
-  <input id="receiverName" type="text" placeholder="Receiver name">
+    <label>Receiver Name</label>
+    <input id="receiverName" placeholder="Receiver name">
 
-  <label>Parcel Description</label>
-  <input id="parcelDescription" type="text" placeholder="Describe your parcel">
+    <label>Parcel Description</label>
+    <input id="parcelDescription" placeholder="Describe your parcel">
 
-  <label>Collection Location</label>
-  <input id="collectionLocation" type="text" placeholder="Where is the parcel collected?">
+    <label>Collection Location</label>
+    <input id="collectionLocation" placeholder="Where is the parcel collected?">
 
-  <label>Destination</label>
-  <input id="destination" type="text" placeholder="Where is the parcel going?">
+    <label>Destination</label>
+    <input id="destination" placeholder="Where is the parcel going?">
 
-  <button onclick="registerCustomerShipment()">
-    REGISTER SHIPMENT
-  </button>
-
-  <p id="shipmentMessage"></p>
-
-  <hr>
-
-  <h2>MY SHIPMENTS</h2>
-`;
+    <button id="shipmentButton" onclick="registerCustomerShipment()">REGISTER SHIPMENT</button>
+    <p id="shipmentMessage"></p>
+    <hr>
+    <h2>MY SHIPMENTS</h2>
+  `;
 
   if (!shipments || shipments.length === 0) {
-    dashboard.innerHTML += "<p>You have no shipments yet.</p>";
-  } else {
-    shipments.forEach(function(item) {
-      dashboard.innerHTML += `
-        <div style="background:#222; padding:15px; margin:12px 0; border-radius:8px; color:white;">
-          <h3>${item.reference}</h3>
-          <p>Status: ${item.status}</p>
-          <p>From: ${item.collection_location}</p>
-          <p>To: ${item.destination}</p>
-        </div>
-      `;
-    });
+    dashboard.insertAdjacentHTML("beforeend", "<p>You have no shipments yet.</p>");
+    return;
   }
-}
-  
-async function registerCustomerShipment() {
-  var message = document.getElementById("shipmentMessage");
 
-  var sender = document.getElementById("senderName").value.trim();
-  var receiver = document.getElementById("receiverName").value.trim();
-  var parcel = document.getElementById("parcelDescription").value.trim();
-  var collection = document.getElementById("collectionLocation").value.trim();
-  var destination = document.getElementById("destination").value.trim();
+  shipments.forEach((item, index) => {
+    const card = document.createElement("div");
+    card.className = "shipment";
+
+    card.innerHTML = `
+      <h3>${escapeHTML(item.reference)}</h3>
+      <p><strong>Status:</strong> ${escapeHTML(item.status)}</p>
+      <p><strong>From:</strong> ${escapeHTML(item.collection_location)}</p>
+      <p><strong>To:</strong> ${escapeHTML(item.destination)}</p>
+      <div class="qr" id="customerQR${index}"></div>
+      <p class="qrLabel">SCAN TO VERIFY THIS CONSIGNMENT</p>
+    `;
+
+    dashboard.appendChild(card);
+
+    const qrContainer = card.querySelector("#customerQR" + index);
+
+    if (item.verification_token) {
+      new QRCode(qrContainer, {
+        text: verificationURL(item.reference, item.verification_token),
+        width: 150,
+        height: 150,
+        colorDark: "#171717",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    } else {
+      qrContainer.textContent = "Verification QR unavailable.";
+    }
+  });
+}
+
+async function registerCustomerShipment() {
+  const message = document.getElementById("shipmentMessage");
+  const button = document.getElementById("shipmentButton");
+
+  const sender = document.getElementById("senderName").value.trim();
+  const receiver = document.getElementById("receiverName").value.trim();
+  const parcel = document.getElementById("parcelDescription").value.trim();
+  const collection = document.getElementById("collectionLocation").value.trim();
+  const destination = document.getElementById("destination").value.trim();
 
   if (!sender || !receiver || !parcel || !collection || !destination) {
     message.textContent = "Please complete all shipment details.";
     return;
   }
 
-  var button = document.querySelector(
-    'button[onclick="registerCustomerShipment()"]'
-  );
-
-  message.textContent = "Registering shipment...";
   button.disabled = true;
   button.textContent = "PLEASE WAIT...";
+  message.textContent = "Registering shipment...";
 
   try {
-    var { data, error } = await customerClient.rpc(
-      "create_customer_consignment",
-      {
-        p_sender_name: sender,
-        p_receiver_name: receiver,
-        p_parcel_description: parcel,
-        p_collection_location: collection,
-        p_destination: destination
-      }
-    );
+    const { data, error } = await customerClient.rpc("create_customer_consignment", {
+      p_sender_name: sender,
+      p_receiver_name: receiver,
+      p_parcel_description: parcel,
+      p_collection_location: collection,
+      p_destination: destination
+    });
 
-    if (error) {
-      message.textContent = "Registration failed: " + error.message;
-      return;
-    }
+    if (error) throw error;
+    if (!data || !data.length) throw new Error("No shipment record was returned.");
 
-    if (!data || data.length === 0) {
-      message.textContent = "Registration failed. Please try again.";
-      return;
-    }
-
-    message.textContent =
-      "Shipment registered successfully! Reference: " + data[0].reference;
+    message.textContent = "Shipment registered successfully! Reference: " + data[0].reference;
 
     await loadCustomerDashboard();
 
-  } catch (err) {
-    message.textContent = "An unexpected error occurred: " + err.message;
-
+  } catch (error) {
+    message.textContent = "Registration failed: " + error.message;
   } finally {
-    button.disabled = false;
-    button.textContent = "REGISTER SHIPMENT";
+    const newButton = document.getElementById("shipmentButton");
+    if (newButton) {
+      newButton.disabled = false;
+      newButton.textContent = "REGISTER SHIPMENT";
+    }
   }
 }
-  
+
 async function logoutCustomer() {
   const { error } = await customerClient.auth.signOut();
 
@@ -439,30 +337,19 @@ async function logoutCustomer() {
     return;
   }
 
-  var dashboard = document.getElementById("dashboard");
-
-if (dashboard) {
-  dashboard.innerHTML = "";
-}
-  alert("You have logged out successfully.");
   window.location.reload();
 }
-  async function checkCustomerLogin() {
-  const { data: { session } } =
-    await customerClient.auth.getSession();
+
+async function checkCustomerLogin() {
+  const { data: { session } } = await customerClient.auth.getSession();
 
   if (session) {
-    document.getElementById("message").textContent =
-      "Welcome back! Loading your shipments...";
-
-await loadCustomerDashboard();
-
+    document.getElementById("message").textContent = "Welcome back! Loading your shipments...";
+    await loadCustomerDashboard();
   }
 }
- checkCustomerLogin(); 
-  
-</script>
 
+checkCustomerLogin();
+</script>
 </body>
 </html>
-
