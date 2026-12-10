@@ -321,7 +321,7 @@ const gps=card.querySelector("#gps"+index);
 if(shipment.approval_status==="Approved"&&shipment.status!=="Delivered"){
 
 gps.innerHTML=
-'<p class="note">Driver location (refreshes automatically every 15 seconds)</p>'+
+'<p class="note">Driver location (refreshes automatically every 5 seconds)</p>'+
 '<div class="map" id="map'+index+'"></div>'+
 '<p id="gpsText'+index+'" class="note">Loading latest driver location...</p>';
 
@@ -355,7 +355,7 @@ $("gpsText"+index)
 loadLocation(shipment.id,index);
 }
 });
-},15000);
+},5000);
 
 }
 
