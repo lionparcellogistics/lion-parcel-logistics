@@ -1,37 +1,598 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171717"><title>Customer Portal | LPL</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>Customer Portal | LION PARCEL LOGISTICS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-:root{--bg:#171717;--panel:#222;--text:#fff;--muted:#ccc;--gold:#D6A83B;--line:#80621f}html[data-theme=light]{--bg:#f5f6f8;--panel:#fff;--text:#202124;--muted:#62666d;--line:#b88920}
-*{box-sizing:border-box}body{margin:0;padding:14px;background:var(--bg);color:var(--text);font:16px Arial}.wrap{max-width:650px;margin:20px auto;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}h1,h2,h3{color:var(--gold);text-align:center}p{line-height:1.5;color:var(--muted)}label{display:block;margin-top:12px;color:var(--gold);font-weight:bold}input,select{width:100%;padding:13px;margin-top:7px;border:1px solid var(--gold);border-radius:7px;background:var(--bg);color:var(--text);font-size:16px}button,.button{width:100%;padding:13px;margin-top:12px;background:var(--gold);color:#171717;border:0;border-radius:7px;font-weight:bold;text-decoration:none;display:inline-block;text-align:center}.hidden{display:none!important}.switch{color:var(--gold);text-decoration:underline;cursor:pointer}.shipment{padding:15px;margin:14px 0;border:1px solid var(--line);border-radius:9px}.shipment p{text-align:left}.qr{background:white;padding:10px;width:max-content;margin:12px auto;border-radius:6px}#map{height:250px;border-radius:9px;margin-top:12px}.note{font-size:13px}.message{overflow-wrap:anywhere;text-align:center}
-</style></head><body>
-<div class="wrap"><h1>LION PARCEL LOGISTICS</h1><h2>Customer Portal</h2><p style="text-align:center">Manage and track your consignments.</p>
-<div id="registerSection"><h2>Create Account</h2><label>Account type</label><select id="accountType" onchange="updateAccountFields()"><option value="individual">Individual Customer</option><option value="business">Business Customer</option></select>
-<label>Full name</label><input id="fullName" placeholder="Your full name"><div id="businessField" class="hidden"><label>Business name</label><input id="businessName" placeholder="Business name"></div>
-<label>Email</label><input id="registerEmail" type="email" placeholder="Email address"><label>Password</label><input id="registerPassword" type="password" placeholder="At least 8 characters">
-<button onclick="registerCustomer()">CREATE ACCOUNT</button><p style="text-align:center">Already registered? <span class="switch" onclick="showLogin()">Log in</span></p></div>
-<div id="loginSection" class="hidden"><h2>Customer Login</h2><label>Email</label><input id="loginEmail" type="email"><label>Password</label><input id="loginPassword" type="password"><button onclick="loginCustomer()">LOG IN</button><p style="text-align:center">New customer? <span class="switch" onclick="showRegister()">Create account</span></p></div>
-<p id="message" class="message"></p></div>
-<div id="dashboard" class="wrap hidden"></div><button id="logoutButton" class="hidden" style="max-width:650px;margin:0 auto" onclick="logoutCustomer()">LOG OUT</button>
-<p style="text-align:center"><a class="button" style="max-width:260px" href="./">BACK TO LPL HOME</a></p>
+:root{--bg:#171717;--panel:#222;--text:#fff;--muted:#ccc;--gold:#D6A83B;--line:#80621f}
+html[data-theme=light]{--bg:#f5f6f8;--panel:#fff;--text:#202124;--muted:#62666d;--line:#b88920}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--text);font:16px Arial}
+.wrap{max-width:650px;margin:20px auto;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+h1,h2,h3{color:var(--gold);text-align:center}
+p{line-height:1.5;color:var(--muted)}
+label{display:block;margin-top:12px;color:var(--gold);font-weight:bold}
+input,select{width:100%;padding:13px;margin-top:7px;border:1px solid var(--gold);border-radius:7px;background:var(--bg);color:var(--text);font-size:16px}
+button,.button{width:100%;padding:13px;margin-top:12px;background:var(--gold);color:#171717;border:0;border-radius:7px;font-weight:bold;text-decoration:none;display:inline-block;text-align:center;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.hidden{display:none!important}
+.switch{color:var(--gold);text-decoration:underline;cursor:pointer}
+.shipment{padding:15px;margin:14px 0;border:1px solid var(--line);border-radius:9px}
+.shipment p{text-align:left}
+.qr{background:white;padding:10px;width:max-content;margin:12px auto;border-radius:6px}
+.map{height:250px;border-radius:9px;margin-top:12px}
+.note{font-size:13px}
+.message{overflow-wrap:anywhere;text-align:center;white-space:pre-wrap}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<h1>LION PARCEL LOGISTICS</h1>
+<h2>Customer Portal</h2>
+<p style="text-align:center">Manage and track your consignments.</p>
+
+<div id="registerSection">
+<h2>Create Account</h2>
+
+<label>Account type</label>
+<select id="accountType">
+<option value="individual">Individual Customer</option>
+<option value="business">Business Customer</option>
+</select>
+
+<label>Full name</label>
+<input id="fullName" placeholder="Your full name" autocomplete="name">
+
+<div id="businessField" class="hidden">
+<label>Business name</label>
+<input id="businessName" placeholder="Business name">
+</div>
+
+<label>Email</label>
+<input id="registerEmail" type="email" placeholder="Email address" autocomplete="email">
+
+<label>Password</label>
+<input id="registerPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+
+<button id="createAccountButton" type="button">CREATE ACCOUNT</button>
+
+<p style="text-align:center">
+Already registered?
+<span class="switch" id="showLoginButton" role="button" tabindex="0">Log in</span>
+</p>
+</div>
+
+<div id="loginSection" class="hidden">
+<h2>Customer Login</h2>
+
+<label>Email</label>
+<input id="loginEmail" type="email" autocomplete="email">
+
+<label>Password</label>
+<input id="loginPassword" type="password" autocomplete="current-password">
+
+<button id="loginButton" type="button">LOG IN</button>
+
+<p style="text-align:center">
+New customer?
+<span class="switch" id="showRegisterButton" role="button" tabindex="0">Create account</span>
+</p>
+</div>
+
+<p id="message" class="message" role="status" aria-live="polite"></p>
+</div>
+
+<div id="dashboard" class="wrap hidden"></div>
+
+<button id="logoutButton" class="hidden" style="max-width:650px;margin:0 auto" type="button">LOG OUT</button>
+
+<p style="text-align:center">
+<a class="button" style="max-width:260px" href="./">BACK TO LPL HOME</a>
+</p>
+
 <script>
-const URL="https://akgllzmlmgsnssaupubm.supabase.co",KEY="sb_publishable_xTmdIAeYf3zdI1jLLOJNlw_MZvA-nFt",db=supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-let themePref=localStorage.getItem("lpl-theme")||"system";document.documentElement.dataset.theme=themePref==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):themePref;
-function updateAccountFields(){$("businessField").classList.toggle("hidden",$("accountType").value!=="business")}
-function showLogin(){$("registerSection").classList.add("hidden");$("loginSection").classList.remove("hidden");$("message").textContent=""}
-function showRegister(){$("loginSection").classList.add("hidden");$("registerSection").classList.remove("hidden");$("message").textContent=""}
-async function registerCustomer(){const type=$("accountType").value,full=$("fullName").value.trim(),business=$("businessName").value.trim(),email=$("registerEmail").value.trim(),password=$("registerPassword").value;if(!full||!email||!password||(type==="business"&&!business))return $("message").textContent="Complete all required fields.";if(password.length<8)return $("message").textContent="Password must be at least 8 characters."; $("message").textContent="Creating account...";const {error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+"/customer.html",data:{account_type:type,full_name:full,business_name:type==="business"?business:null}}});$("message").textContent=error?error.message:"Registration submitted. Check your email to confirm your account."}
-async function loginCustomer(){const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password)return $("message").textContent="Enter email and password."; $("message").textContent="Logging in...";const {error}=await db.auth.signInWithPassword({email,password});if(error){$("message").textContent=error.message;return}await loadDashboard()}
-function verifyUrl(ref,token){const u=new URL("/",location.origin);u.searchParams.set("reference",ref);u.searchParams.set("token",token);return u.href}
-async function loadDashboard(){const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user){$("message").textContent="Please log in again.";return}$("registerSection").classList.add("hidden");$("loginSection").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutButton").classList.remove("hidden");$("message").textContent="Loading your shipments...";
-const {data:shipments,error}=await db.from("Consignment").select("id,reference,status,approval_status,collection_location,destination,created_at,verification_token").eq("customer_id",user.id).order("created_at",{ascending:false});if(error){$("message").textContent="Unable to load shipments: "+error.message;return}
-const dash=$("dashboard");dash.innerHTML=`<h2>REGISTER NEW SHIPMENT</h2><label>Sender name</label><input id="senderName" placeholder="Sender name"><label>Receiver name</label><input id="receiverName" placeholder="Receiver name"><label>Parcel description</label><input id="parcelDescription" placeholder="Describe the parcel"><label>Collection location</label><input id="collectionLocation" placeholder="Collection location"><label>Destination</label><input id="destination" placeholder="Destination"><button id="shipmentButton" onclick="registerShipment()">REGISTER SHIPMENT</button><p id="shipmentMessage" class="message"></p><hr><h2>MY SHIPMENTS</h2>`;
-$("message").textContent="";if(!shipments?.length){dash.insertAdjacentHTML("beforeend","<p>You have no shipments yet.</p>");return}
-shipments.forEach((s,i)=>{const card=document.createElement("div");card.className="shipment";card.innerHTML=`<h3>${esc(s.reference)}</h3><p><b>Delivery status:</b> ${esc(s.status)}</p><p><b>Approval:</b> ${esc(s.approval_status||"Pending")}</p><p><b>From:</b> ${esc(s.collection_location)}</p><p><b>To:</b> ${esc(s.destination)}</p><div class="qr" id="qr${i}"></div><p style="text-align:center" class="note">SCAN TO VERIFY THIS CONSIGNMENT</p><div id="gps${i}"></div>`;dash.appendChild(card);if(s.verification_token)new QRCode(card.querySelector("#qr"+i),{text:verifyUrl(s.reference,s.verification_token),width:140,height:140});const gps=card.querySelector("#gps"+i);if(s.approval_status==="Approved"&&s.status!=="Delivered"){gps.innerHTML=`<p class="note">Driver location (refreshes automatically every 15 seconds)</p><div id="map${i}"></div><p id="gpsText${i}" class="note">Loading latest driver location...</p>`;loadLocation(s.id,i);setInterval(()=>{if(document.getElementById("gpsText"+i))loadLocation(s.id,i)},15000)}else{gps.innerHTML=`<p class="note">${s.approval_status==="Pending"?"Tracking becomes available after staff approval.":s.approval_status==="Rejected"?"This shipment was not approved.":"Tracking is unavailable for this shipment."}</p>`}})}
-async function loadLocation(id,i){const {data,error}=await db.from("shipment_locations").select("latitude,longitude,accuracy,updated_at").eq("consignment_id",id).maybeSingle();const label=$("gpsText"+i);if(!label)return;if(error){label.textContent="Location unavailable: "+error.message;return}if(!data){label.textContent="Waiting for the driver to start sharing location.";return}const lat=Number(data.latitude),lng=Number(data.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng)){label.textContent="No valid location received yet.";return}const mapEl=$("map"+i);if(!mapEl._leaflet_id){const map=L.map(mapEl).setView([lat,lng],14);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors"}).addTo(map);mapEl._lplMap=map;mapEl._lplMarker=L.marker([lat,lng]).addTo(map).bindPopup("Driver's latest location")}else{mapEl._lplMap.setView([lat,lng],14);mapEl._lplMarker.setLatLng([lat,lng])}const age=Date.now()-new Date(data.updated_at).getTime();label.textContent="Last GPS update: "+new Date(data.updated_at).toLocaleString()+(age>120000?" — This location may be out of date.":"")+(data.accuracy?` (accuracy about ${Math.round(data.accuracy)} m)`:"")}
-async function registerShipment(){const ids=["senderName","receiverName","parcelDescription","collectionLocation","destination"],v=ids.map(id=>$(id).value.trim());if(v.some(x=>!x))return $("shipmentMessage").textContent="Complete all shipment details.";const b=$("shipmentButton");b.disabled=true;$("shipmentMessage").textContent="Registering...";try{const {data,error}=await db.rpc("create_customer_consignment",{p_sender_name:v[0],p_receiver_name:v[1],p_parcel_description:v[2],p_collection_location:v[3],p_destination:v[4]});if(error)throw error;if(!data?.length)throw Error("No shipment record returned.");$("shipmentMessage").textContent="Shipment registered: "+data[0].reference+". It is awaiting staff approval.";await loadDashboard()}catch(e){$("shipmentMessage").textContent="Registration failed: "+e.message}finally{if($("shipmentButton"))$("shipmentButton").disabled=false}}
-async function logoutCustomer(){const {error}=await db.auth.signOut();if(error){alert(error.message);return}location.reload()}
-async function init(){const {data:{session}}=await db.auth.getSession();if(session)await loadDashboard()}init();
-</script></body></html>
+(function(){
+"use strict";
+
+const SUPABASE_URL="https://akgllzmlmgsnssaupubm.supabase.co";
+const SUPABASE_KEY="sb_publishable_xTmdIAeYf3zdI1jLLOJNlw_MZvA-nFt";
+
+const $=id=>document.getElementById(id);
+
+let db=null;
+let locationRefreshTimer=null;
+const mapInstances=new Map();
+
+function say(message){
+$("message").textContent=message||"";
+}
+
+function esc(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+try{
+const savedTheme=localStorage.getItem("lpl-theme")||"system";
+document.documentElement.dataset.theme=
+savedTheme==="system"
+?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")
+:savedTheme;
+}catch(e){
+document.documentElement.dataset.theme="dark";
+}
+
+function updateAccountFields(){
+$("businessField").classList.toggle("hidden",$("accountType").value!=="business");
+}
+
+function showLogin(){
+$("registerSection").classList.add("hidden");
+$("loginSection").classList.remove("hidden");
+say("");
+}
+
+function showRegister(){
+$("loginSection").classList.add("hidden");
+$("registerSection").classList.remove("hidden");
+say("");
+}
+
+function verifyUrl(reference,token){
+const link=new window.URL("/",window.location.origin);
+link.searchParams.set("reference",reference);
+link.searchParams.set("token",token);
+return link.href;
+}
+
+async function registerCustomer(){
+
+if(!db){
+return say("The secure connection is still loading. Please refresh this page and try again.");
+}
+
+const type=$("accountType").value;
+const full=$("fullName").value.trim();
+const business=$("businessName").value.trim();
+const email=$("registerEmail").value.trim();
+const password=$("registerPassword").value;
+
+if(!full||!email||!password||(type==="business"&&!business)){
+return say("Complete all required fields.");
+}
+
+if(password.length<8){
+return say("Password must be at least 8 characters.");
+}
+
+const button=$("createAccountButton");
+button.disabled=true;
+say("Creating account...");
+
+try{
+
+const {error}=await db.auth.signUp({
+email,
+password,
+options:{
+emailRedirectTo:location.origin+"/customer.html",
+data:{
+account_type:type,
+full_name:full,
+business_name:type==="business"?business:null
+}
+}
+});
+
+say(error?error.message:"Registration submitted. Check your email to confirm your account.");
+
+}catch(error){
+say("Registration failed: "+error.message);
+}finally{
+button.disabled=false;
+}
+}
+
+async function loginCustomer(){
+
+if(!db){
+return say("The secure connection is not ready. Please refresh this page. If the message continues, your browser may be blocking the Supabase connection.");
+}
+
+const email=$("loginEmail").value.trim();
+const password=$("loginPassword").value;
+
+if(!email||!password){
+return say("Enter email and password.");
+}
+
+const button=$("loginButton");
+button.disabled=true;
+say("Logging in...");
+
+try{
+
+const {error}=await db.auth.signInWithPassword({email,password});
+
+if(error){
+say(error.message);
+return;
+}
+
+await loadDashboard();
+
+}catch(error){
+say("Login failed: "+error.message);
+}finally{
+button.disabled=false;
+}
+}
+
+async function loadDashboard(){
+
+if(!db)return;
+
+const {data:{user},error:userError}=await db.auth.getUser();
+
+if(userError||!user){
+say("Please log in again.");
+return;
+}
+
+$("registerSection").classList.add("hidden");
+$("loginSection").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+$("logoutButton").classList.remove("hidden");
+
+say("Loading your shipments...");
+
+const {data:shipments,error}=await db
+.from("Consignment")
+.select("id,reference,status,approval_status,collection_location,destination,created_at,verification_token")
+.eq("customer_id",user.id)
+.order("created_at",{ascending:false});
+
+if(error){
+say("Unable to load shipments: "+error.message);
+return;
+}
+
+const dash=$("dashboard");
+
+dash.innerHTML=
+'<h2>REGISTER NEW SHIPMENT</h2>'+
+'<label>Sender name</label><input id="senderName" placeholder="Sender name">'+
+'<label>Receiver name</label><input id="receiverName" placeholder="Receiver name">'+
+'<label>Parcel description</label><input id="parcelDescription" placeholder="Describe the parcel">'+
+'<label>Collection location</label><input id="collectionLocation" placeholder="Collection location">'+
+'<label>Destination</label><input id="destination" placeholder="Destination">'+
+'<button id="shipmentButton" type="button">REGISTER SHIPMENT</button>'+
+'<p id="shipmentMessage" class="message"></p><hr><h2>MY SHIPMENTS</h2>';
+
+say("");
+
+if(!shipments||!shipments.length){
+dash.insertAdjacentHTML("beforeend","<p>You have no shipments yet.</p>");
+return;
+}
+
+shipments.forEach((shipment,index)=>{
+
+const card=document.createElement("div");
+card.className="shipment";
+
+card.innerHTML=
+'<h3>'+esc(shipment.reference)+'</h3>'+
+'<p><b>Delivery status:</b> '+esc(shipment.status)+'</p>'+
+'<p><b>Approval:</b> '+esc(shipment.approval_status||"Pending")+'</p>'+
+'<p><b>From:</b> '+esc(shipment.collection_location)+'</p>'+
+'<p><b>To:</b> '+esc(shipment.destination)+'</p>'+
+'<div class="qr" id="qr'+index+'"></div>'+
+'<p style="text-align:center" class="note">SCAN TO VERIFY THIS CONSIGNMENT</p>'+
+'<div id="gps'+index+'"></div>';
+
+dash.appendChild(card);
+
+if(shipment.verification_token&&window.QRCode){
+new QRCode(card.querySelector("#qr"+index),{
+text:verifyUrl(shipment.reference,shipment.verification_token),
+width:140,
+height:140
+});
+}else if(!window.QRCode){
+card.querySelector("#qr"+index).textContent="QR code could not load. Use the shipment reference for verification.";
+}
+
+const gps=card.querySelector("#gps"+index);
+
+if(shipment.approval_status==="Approved"&&shipment.status!=="Delivered"){
+
+gps.innerHTML=
+'<p class="note">Driver location (refreshes automatically every 15 seconds)</p>'+
+'<div class="map" id="map'+index+'"></div>'+
+'<p id="gpsText'+index+'" class="note">Loading latest driver location...</p>';
+
+loadLocation(shipment.id,index);
+
+}else{
+
+gps.innerHTML=
+'<p class="note">'+
+(shipment.approval_status==="Pending"
+?"Tracking becomes available after staff approval."
+:shipment.approval_status==="Rejected"
+?"This shipment was not approved."
+:"Tracking is unavailable for this shipment.")+
+'</p>';
+}
+
+});
+
+if(locationRefreshTimer){
+clearInterval(locationRefreshTimer);
+}
+
+locationRefreshTimer=setInterval(()=>{
+shipments.forEach((shipment,index)=>{
+if(
+shipment.approval_status==="Approved"&&
+shipment.status!=="Delivered"&&
+$("gpsText"+index)
+){
+loadLocation(shipment.id,index);
+}
+});
+},15000);
+
+}
+
+async function loadLocation(id,index){
+
+const label=$("gpsText"+index);
+
+if(!label||!db)return;
+
+try{
+
+const {data,error}=await db
+.from("shipment_locations")
+.select("latitude,longitude,accuracy,updated_at")
+.eq("consignment_id",id)
+.maybeSingle();
+
+if(!$("gpsText"+index))return;
+
+if(error){
+label.textContent="Location unavailable: "+error.message;
+return;
+}
+
+if(!data){
+label.textContent="Waiting for the driver to start sharing location.";
+return;
+}
+
+const lat=Number(data.latitude);
+const lng=Number(data.longitude);
+
+if(!Number.isFinite(lat)||!Number.isFinite(lng)){
+label.textContent="No valid location received yet.";
+return;
+}
+
+const mapEl=$("map"+index);
+
+if(!window.L){
+label.textContent="Map service could not load. Last GPS update: "+new Date(data.updated_at).toLocaleString();
+return;
+}
+
+let map=mapInstances.get(index);
+
+if(!map){
+
+map=L.map(mapEl).setView([lat,lng],14);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+attribution:"© OpenStreetMap contributors"
+}).addTo(map);
+
+const marker=L.marker([lat,lng])
+.addTo(map)
+.bindPopup("Driver's latest location");
+
+mapInstances.set(index,{map,marker});
+
+}else{
+
+map.map.setView([lat,lng],14);
+map.marker.setLatLng([lat,lng]);
+
+}
+
+const age=Date.now()-new Date(data.updated_at).getTime();
+
+label.textContent=
+"Last GPS update: "+
+new Date(data.updated_at).toLocaleString()+
+(age>120000?" — This location may be out of date.":"")+
+(data.accuracy?" (accuracy about "+Math.round(data.accuracy)+" m)":"");
+
+}catch(error){
+label.textContent="Unable to refresh location: "+error.message;
+}
+
+}
+
+async function registerShipment(){
+
+const ids=[
+"senderName",
+"receiverName",
+"parcelDescription",
+"collectionLocation",
+"destination"
+];
+
+const values=ids.map(id=>$(id)?.value.trim()||"");
+
+if(values.some(value=>!value)){
+return $("shipmentMessage").textContent="Complete all shipment details.";
+}
+
+const button=$("shipmentButton");
+button.disabled=true;
+$("shipmentMessage").textContent="Registering...";
+
+try{
+
+const {data,error}=await db.rpc("create_customer_consignment",{
+p_sender_name:values[0],
+p_receiver_name:values[1],
+p_parcel_description:values[2],
+p_collection_location:values[3],
+p_destination:values[4]
+});
+
+if(error)throw error;
+
+if(!data?.length){
+throw Error("No shipment record returned.");
+}
+
+$("shipmentMessage").textContent=
+"Shipment registered: "+data[0].reference+". It is awaiting staff approval.";
+
+await loadDashboard();
+
+}catch(error){
+
+$("shipmentMessage").textContent="Registration failed: "+error.message;
+
+}finally{
+
+if($("shipmentButton")){
+$("shipmentButton").disabled=false;
+}
+
+}
+
+}
+
+async function logoutCustomer(){
+
+if(!db)return;
+
+const button=$("logoutButton");
+button.disabled=true;
+
+try{
+
+const {error}=await db.auth.signOut();
+
+if(error){
+say(error.message);
+return;
+}
+
+location.reload();
+
+}catch(error){
+
+say("Logout failed: "+error.message);
+
+}finally{
+
+button.disabled=false;
+
+}
+
+}
+
+function bind(){
+
+$("showLoginButton").addEventListener("click",showLogin);
+$("showRegisterButton").addEventListener("click",showRegister);
+
+$("showLoginButton").addEventListener("keydown",e=>{
+if(e.key==="Enter"||e.key===" "){
+e.preventDefault();
+showLogin();
+}
+});
+
+$("showRegisterButton").addEventListener("keydown",e=>{
+if(e.key==="Enter"||e.key===" "){
+e.preventDefault();
+showRegister();
+}
+});
+
+$("accountType").addEventListener("change",updateAccountFields);
+
+$("createAccountButton").addEventListener("click",registerCustomer);
+$("loginButton").addEventListener("click",loginCustomer);
+$("logoutButton").addEventListener("click",logoutCustomer);
+
+$("dashboard").addEventListener("click",e=>{
+if(e.target&&e.target.id==="shipmentButton"){
+registerShipment();
+}
+});
+
+}
+
+async function start(){
+
+bind();
+
+if(!window.supabase||typeof window.supabase.createClient!=="function"){
+
+say("The secure login service did not load. Check your internet connection, then refresh this page.");
+return;
+
+}
+
+try{
+
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const {data:{session},error}=await db.auth.getSession();
+
+if(error)throw error;
+
+if(session){
+await loadDashboard();
+}
+
+}catch(error){
+
+say("Unable to connect securely: "+error.message);
+
+}
+
+}
+
+if(document.readyState==="loading"){
+document.addEventListener("DOMContentLoaded",start);
+}else{
+start();
+}
+
+})();
+</script>
+</body>
+</html>
