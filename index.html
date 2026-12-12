@@ -1,60 +1,167 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111111"><title>LION PARCEL LOGISTICS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>LION PARCEL LOGISTICS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#111;--panel:#202020;--text:#fff;--muted:#bbb;--gold:#D6A83B;--line:#80621f;--green:#22c55e}
+:root{--bg:#111;--panel:#202020;--text:#fff;--muted:#bbb;--gold:#D6A83B;--line:#80621f}
 html[data-theme=light]{--bg:#f5f6f8;--panel:#fff;--text:#202124;--muted:#62666d;--line:#b88920}
-*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:16px Arial,sans-serif;text-align:center}
-h1,h2,h3{color:var(--gold)}p{line-height:1.55}.panel{max-width:760px;margin:20px auto;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:16px Arial,sans-serif;text-align:center}
+h1,h2,h3{color:var(--gold)}
+p{line-height:1.55}
+.panel{max-width:760px;margin:20px auto;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 input,select{display:block;width:100%;max-width:440px;margin:9px auto;padding:13px;border:1px solid var(--gold);border-radius:8px;background:var(--bg);color:var(--text);font-size:16px}
 button,.button{display:inline-block;margin:8px 4px;padding:12px 18px;border:0;border-radius:8px;background:var(--gold);color:#171717;font-weight:bold;text-decoration:none;cursor:pointer}
-button:disabled{opacity:.55}.hidden{display:none!important}.muted{color:var(--muted)}.message{white-space:pre-line;overflow-wrap:anywhere}
-.card{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:10px;text-align:left}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#5b461b;color:#fff;font-size:12px}
+button:disabled{opacity:.55}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.message{white-space:pre-line;overflow-wrap:anywhere}
+.card{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:10px;text-align:left}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#5b461b;color:#fff;font-size:12px}
 #receipt{max-width:600px;margin:20px auto;padding:20px;background:#fff;color:#171717;border:2px solid var(--gold);border-radius:12px}
-#receipt h2,#receipt p{color:#171717}#receiptQR{display:flex;justify-content:center}
-.theme{max-width:760px;margin:auto;text-align:right}.theme select{display:inline-block;width:auto}
-hr{border:0;border-top:1px solid var(--line);margin:18px 0}footer{margin:30px;color:var(--muted);font-size:12px}
+#receipt h2,#receipt p{color:#171717}
+#receiptQR{display:flex;justify-content:center}
+.theme{max-width:760px;margin:auto;text-align:right}
+.theme select{display:inline-block;width:auto}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+footer{margin:30px;color:var(--muted);font-size:12px}
 @media(max-width:480px){body{padding:10px}.panel{padding:15px 12px}}
 </style>
 </head>
 <body>
-<div class="theme"><label>Appearance <select id="themeSelect"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
-<h1>LION PARCEL LOGISTICS</h1><p>Reliable Consignment Management &amp; Verification</p>
 
-<section class="panel" id="publicVerification" hidden><h2>CONSIGNMENT VERIFICATION</h2><p id="publicStatus">Checking...</p><div id="publicDetails"></div></section>
-<section class="panel" id="trackingPanel"><h2>Track Your Consignment</h2><p>Enter your reference number and verification token.</p>
-<input id="trackingNumber" placeholder="Consignment reference"><input id="trackingToken" placeholder="Verification token">
-<button onclick="trackParcel()">TRACK SHIPMENT</button><div id="trackingResult" class="message"></div><div id="timeline"></div></section>
+<div class="theme">
+<label>Appearance
+<select id="themeSelect">
+<option value="system">System</option>
+<option value="light">Light</option>
+<option value="dark">Dark</option>
+</select>
+</label>
+</div>
 
-<section class="panel" id="verifyPanel"><h2>Consignment Verification</h2>
-<input id="verifyReference" placeholder="Consignment reference"><input id="verifyToken" placeholder="Verification token">
-<button onclick="verifyConsignment()">VERIFY CONSIGNMENT</button><p id="verifyResult" class="message"></p>
-<button onclick="copyVerificationID()">COPY VERIFICATION ID</button><button onclick="window.print()">PRINT</button></section>
+<h1>LION PARCEL LOGISTICS</h1>
+<p>Reliable Consignment Management &amp; Verification</p>
 
-<section class="panel" id="staffLogin"><h2>Staff Login</h2><input id="staffEmail" type="email" placeholder="Staff email"><input id="staffPassword" type="password" placeholder="Password">
-<button onclick="staffLoginAction()">LOGIN</button><p id="staffLoginMessage" class="message"></p></section>
+<section class="panel" id="publicVerification" hidden>
+<h2>CONSIGNMENT VERIFICATION</h2>
+<p id="publicStatus">Checking...</p>
+<div id="publicDetails"></div>
+</section>
 
-<section class="panel hidden" id="staffArea"><h2>STAFF CONTROL PANEL</h2><button onclick="staffLogout()">LOG OUT</button>
-<hr><h3>Register a shipment</h3>
-<input id="senderName" placeholder="Sender's full name"><input id="receiverName" placeholder="Receiver's full name">
-<input id="parcelDescription" placeholder="Parcel description"><input id="collectionLocation" placeholder="Collection location"><input id="destination" placeholder="Destination">
-<button onclick="registerConsignment()">REGISTER CONSIGNMENT</button><p id="registrationMessage" class="message"></p>
-<div id="receipt" class="hidden"><h2>LION PARCEL LOGISTICS</h2><p><b>OFFICIAL CONSIGNMENT RECEIPT</b></p>
-<p>Reference: <span id="receiptReference"></span></p><p>Sender: <span id="receiptSender"></span></p><p>Receiver: <span id="receiptReceiver"></span></p>
-<p>Parcel: <span id="receiptParcel"></span></p><p>Collection: <span id="receiptCollection"></span></p><p>Destination: <span id="receiptDestination"></span></p><p>Date: <span id="receiptDate"></span></p>
-<div id="receiptQR"></div><p>LION PARCEL LOGISTICS | Powered by DE ØFFICIAL</p></div>
-<hr><h3>Review customer shipments</h3><button onclick="loadPending()">REFRESH PENDING SHIPMENTS</button><div id="pendingList"></div>
-<hr><h3>Manage a shipment</h3><input id="staffReference" placeholder="Consignment reference">
-<label>Shipment status</label><select id="staffStatus"><option>Consignment Registered</option><option>Parcel Collected</option><option>In Transit</option><option>Out for Delivery</option><option>Delivered</option></select>
-<button onclick="updateShipment()">UPDATE STATUS</button><p id="staffUpdateMessage" class="message"></p>
-<hr><h3>Driver GPS tracking</h3><p class="muted">Only approved, undelivered shipments can receive a driver tracking link.</p>
-<button onclick="createDriverLink()">GENERATE DRIVER LINK</button><button onclick="revokeDriverLink()">REVOKE DRIVER LINK</button>
-<p id="driverLinkMessage" class="message"></p><input id="driverLinkOutput" readonly placeholder="Generated private driver link">
-<button onclick="copyDriverLink()">COPY DRIVER LINK</button></section>
+<section class="panel" id="trackingPanel">
+<h2>Track Your Consignment</h2>
+<p>Enter your reference number and verification token.</p>
+<input id="trackingNumber" placeholder="Consignment reference">
+<input id="trackingToken" placeholder="Verification token">
+<button onclick="trackParcel()">TRACK SHIPMENT</button>
+<div id="trackingResult" class="message"></div>
+<div id="timeline"></div>
+</section>
+
+<section class="panel" id="verifyPanel">
+<h2>Consignment Verification</h2>
+<input id="verifyReference" placeholder="Consignment reference">
+<input id="verifyToken" placeholder="Verification token">
+<button onclick="verifyConsignment()">VERIFY CONSIGNMENT</button>
+<p id="verifyResult" class="message"></p>
+<button onclick="copyVerificationID()">COPY VERIFICATION ID</button>
+<button onclick="window.print()">PRINT</button>
+</section>
+
+<section class="panel" id="staffLogin">
+<h2>Staff Login</h2>
+<input id="staffEmail" type="email" placeholder="Staff email">
+<input id="staffPassword" type="password" placeholder="Password">
+<button onclick="staffLoginAction()">LOGIN</button>
+<p id="staffLoginMessage" class="message"></p>
+</section>
+
+<section class="panel hidden" id="staffArea">
+<h2>STAFF CONTROL PANEL</h2>
+<button onclick="staffLogout()">LOG OUT</button>
+
+<hr>
+<h3>Register a shipment</h3>
+<input id="senderName" placeholder="Sender's full name">
+<input id="receiverName" placeholder="Receiver's full name">
+<input id="parcelDescription" placeholder="Parcel description">
+<input id="collectionLocation" placeholder="Collection location">
+<input id="destination" placeholder="Destination">
+<button onclick="registerConsignment()">REGISTER CONSIGNMENT</button>
+<p id="registrationMessage" class="message"></p>
+
+<div id="receipt" class="hidden">
+<h2>LION PARCEL LOGISTICS</h2>
+<p><b>OFFICIAL CONSIGNMENT RECEIPT</b></p>
+<p>Reference: <span id="receiptReference"></span></p>
+<p>Sender: <span id="receiptSender"></span></p>
+<p>Receiver: <span id="receiptReceiver"></span></p>
+<p>Parcel: <span id="receiptParcel"></span></p>
+<p>Collection: <span id="receiptCollection"></span></p>
+<p>Destination: <span id="receiptDestination"></span></p>
+<p>Date: <span id="receiptDate"></span></p>
+<div id="receiptQR"></div>
+<p>LION PARCEL LOGISTICS | Powered by DE ØFFICIAL</p>
+</div>
+
+<hr>
+<h3>Review customer shipments</h3>
+<button onclick="loadPending()">REFRESH PENDING SHIPMENTS</button>
+<div id="pendingList"></div>
+
+<hr>
+<h3>Manage a shipment</h3>
+<input id="staffReference" placeholder="Consignment reference">
+<label>Shipment status</label>
+<select id="staffStatus">
+<option>Consignment Registered</option>
+<option>Parcel Collected</option>
+<option>In Transit</option>
+<option>Out for Delivery</option>
+<option>Delivered</option>
+</select>
+<button onclick="updateShipment()">UPDATE STATUS</button>
+<p id="staffUpdateMessage" class="message"></p>
+
+<hr>
+<h3>LPL Driver Management</h3>
+<p class="muted">Create driver login accounts and assign approved shipments to active drivers.</p>
+
+<h4>Register a driver</h4>
+<input id="newDriverName" placeholder="Driver full name">
+<input id="newDriverPhone" placeholder="Driver phone number">
+<input id="newDriverEmail" type="email" placeholder="Driver email address">
+<input id="newDriverPassword" type="password" placeholder="Temporary login password">
+<button onclick="registerLPLDriver()">CREATE DRIVER ACCOUNT</button>
+<p id="driverAdminMessage" class="message"></p>
+
+<hr>
+<h4>Assign a driver to a shipment</h4>
+<button onclick="loadLPLDrivers()">REFRESH DRIVER LIST</button>
+<select id="driverSelect">
+<option value="">Choose an active driver</option>
+</select>
+<button onclick="assignLPLDriver()">ASSIGN DRIVER</button>
+<button onclick="revokeLPLDriver()">REVOKE ASSIGNMENT</button>
+<p id="driverAssignmentMessage" class="message"></p>
+<div id="driverList" class="message"></div>
+
+<hr>
+<h3>Driver GPS tracking</h3>
+<p class="muted">Only approved, undelivered shipments can receive a driver tracking link.</p>
+<button onclick="createDriverLink()">GENERATE DRIVER LINK</button>
+<button onclick="revokeDriverLink()">REVOKE DRIVER LINK</button>
+<p id="driverLinkMessage" class="message"></p>
+<input id="driverLinkOutput" readonly placeholder="Generated private driver link">
+<button onclick="copyDriverLink()">COPY DRIVER LINK</button>
+</section>
 
 <p><a class="button" href="customer.html">CUSTOMER LOGIN / MY SHIPMENTS</a></p>
 <footer>LION PARCEL LOGISTICS | Powered by DE ØFFICIAL</footer>
@@ -62,28 +169,314 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}footer{margin:30px;co
 <script>
 const SUPABASE_URL="https://akgllzmlmgsnssaupubm.supabase.co";
 const SUPABASE_KEY="sb_publishable_xTmdIAeYf3zdI1jLLOJNlw_MZvA-nFt";
+const DRIVER_ADMIN_URL="https://lpl-driver-admin.oluebububive44.workers.dev/";
+
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const statuses=["Consignment Registered","Parcel Collected","In Transit","Out for Delivery","Delivered"];
 const $=id=>document.getElementById(id);
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-const theme=$("themeSelect");let pref=localStorage.getItem("lpl-theme")||"system";function setTheme(v){pref=v;document.documentElement.dataset.theme=v==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):v;theme.value=v;localStorage.setItem("lpl-theme",v)}theme.addEventListener("change",()=>setTheme(theme.value));setTheme(pref);
-function verifyURL(ref,token){const u=new URL("/",location.origin);u.searchParams.set("reference",ref);u.searchParams.set("token",token);return u.href}
-async function getVerified(ref,token){if(!ref||!token)throw Error("Reference and verification token are required.");const {data,error}=await db.rpc("verify_lpl_consignment",{p_reference:ref.trim().toUpperCase(),p_token:token.trim()});if(error)throw error;if(!data?.length)throw Error("Consignment not found or verification details are incorrect.");return data[0]}
-function showTimeline(status){const i=statuses.indexOf(status);$("timeline").innerHTML="<h3>Shipment Journey</h3>"+statuses.map((s,n)=>`<p>${n<=i?"✅":"○"} ${s}</p>`).join("")}
-async function trackParcel(){ $("trackingResult").textContent="Checking shipment...";$("timeline").innerHTML="";try{const r=await getVerified($("trackingNumber").value,$("trackingToken").value);$("trackingResult").textContent=`Consignment: ${r.reference}\nShipment Status: ${r.status}\nDate Issued: ${r.date_issued||"Not available"}`;showTimeline(r.status)}catch(e){$("trackingResult").textContent=e.message}}
-async function verifyConsignment(){try{const r=await getVerified($("verifyReference").value,$("verifyToken").value);$("verifyResult").textContent=`✓ CONSIGNMENT VERIFIED SUCCESSFULLY\nReference: ${r.reference}\nVerification ID: LPL-VERIFY-${r.reference}\nShipment Status: ${r.status}\nDate Issued: ${r.date_issued||"Not available"}`}catch(e){$("verifyResult").textContent=e.message}}
-function copyVerificationID(){const m=$("verifyResult").textContent.match(/Verification ID: (.+)/);if(!m)return alert("Verify a consignment first.");navigator.clipboard.writeText(m[1]).then(()=>alert("Copied."))}
-async function staffLoginAction(){const msg=$("staffLoginMessage");msg.textContent="Checking login...";const {error}=await db.auth.signInWithPassword({email:$("staffEmail").value.trim(),password:$("staffPassword").value});if(error){msg.textContent="Login failed. Check your details.";return}const {data, error:ae}=await db.rpc("is_authorised_staff");if(ae||data!==true){await db.auth.signOut();msg.textContent="You are not authorised as staff.";return}$("staffLogin").classList.add("hidden");$("staffArea").classList.remove("hidden");msg.textContent="";await loadPending()}
-async function staffLogout(){await db.auth.signOut();$("staffArea").classList.add("hidden");$("staffLogin").classList.remove("hidden")}
-async function staffCheck(){const {data:{session}}=await db.auth.getSession();if(!session)return;const {data}=await db.rpc("is_authorised_staff");if(data===true){$("staffLogin").classList.add("hidden");$("staffArea").classList.remove("hidden");loadPending()}}
-async function registerConsignment(){const vals=["senderName","receiverName","parcelDescription","collectionLocation","destination"].map(id=>$(id).value.trim());if(vals.some(v=>!v))return $("registrationMessage").textContent="Complete all shipment details.";const [sender,receiver,parcel,collection,dest]=vals;$("registrationMessage").textContent="Registering...";try{const {data,error}=await db.rpc("create_staff_consignment",{p_sender_name:sender,p_receiver_name:receiver,p_parcel_description:parcel,p_collection_location:collection,p_destination:dest});if(error)throw error;const r=data?.[0];if(!r)throw Error("No receipt was returned.");$("receipt").classList.remove("hidden");$("receiptReference").textContent=r.reference;$("receiptSender").textContent=r.sender_name;$("receiptReceiver").textContent=r.receiver_name;$("receiptParcel").textContent=r.parcel_description;$("receiptCollection").textContent=r.collection_location;$("receiptDestination").textContent=r.destination;$("receiptDate").textContent=r.date_issued;const q=$("receiptQR");q.innerHTML="";new QRCode(q,{text:verifyURL(r.reference,r.verification_token),width:170,height:170});$("staffReference").value=r.reference;$("registrationMessage").textContent="Registered: "+r.reference}catch(e){$("registrationMessage").textContent="Registration failed: "+e.message}}
-async function loadPending(){const box=$("pendingList");box.textContent="Loading...";const {data,error}=await db.from("Consignment").select("reference,status,approval_status,collection_location,destination,created_at").eq("approval_status","Pending").order("created_at",{ascending:false});if(error){box.textContent="Could not load pending shipments: "+error.message;return}if(!data?.length){box.textContent="No shipments awaiting approval.";return}box.innerHTML=data.map(r=>`<div class="card"><b>${safe(r.reference)}</b><p>Delivery status: ${safe(r.status)}</p><p>From: ${safe(r.collection_location)} → To: ${safe(r.destination)}</p><button onclick="decideShipment('${safe(r.reference)}','Approved')">APPROVE</button><button onclick="decideShipment('${safe(r.reference)}','Rejected')">REJECT</button></div>`).join("")}
-async function decideShipment(ref,decision){if(!confirm(`${decision} shipment ${ref}?`))return;const {data,error}=await db.from("Consignment").update({approval_status:decision}).eq("reference",ref).eq("approval_status","Pending").select("reference").maybeSingle();if(error){alert("Approval update failed: "+error.message);return}if(!data){alert("Shipment was not found or is no longer pending.");return}alert(`${ref} ${decision.toLowerCase()}.`);await loadPending()}
-async function updateShipment(){const ref=$("staffReference").value.trim().toUpperCase(),status=$("staffStatus").value;if(!ref)return $("staffUpdateMessage").textContent="Enter a reference.";const {data:ok,error:ae}=await db.rpc("is_authorised_staff");if(ae||ok!==true)return $("staffUpdateMessage").textContent="Staff authorisation required.";const {data,error}=await db.from("Consignment").update({status}).eq("reference",ref).select("reference").maybeSingle();$("staffUpdateMessage").textContent=error?"Update failed: "+error.message:!data?"Shipment not found.":`Shipment ${ref} updated to ${status}.`}
-async function createDriverLink(){const ref=$("staffReference").value.trim().toUpperCase();if(!ref)return $("driverLinkMessage").textContent="Enter the approved shipment reference above."; $("driverLinkMessage").textContent="Generating private link...";const {data,error}=await db.rpc("staff_create_driver_tracking_link",{p_reference:ref});if(error){$("driverLinkMessage").textContent="Could not create link: "+error.message;return}if(!data){$("driverLinkMessage").textContent="No token was returned.";return}const url=new URL("driver.html",location.href);url.searchParams.set("token",data);$("driverLinkOutput").value=url.href;$("driverLinkMessage").textContent="Private driver link generated. Send it only to the assigned driver."}
-async function revokeDriverLink(){const ref=$("staffReference").value.trim().toUpperCase();if(!ref)return $("driverLinkMessage").textContent="Enter a shipment reference.";const {error}=await db.rpc("staff_revoke_driver_tracking_link",{p_reference:ref});$("driverLinkMessage").textContent=error?"Could not revoke link: "+error.message:"Active driver link revoked.";$("driverLinkOutput").value=""}
-function copyDriverLink(){if(!$("driverLinkOutput").value)return alert("Generate a link first.");navigator.clipboard.writeText($("driverLinkOutput").value).then(()=>alert("Driver link copied."))}
-async function publicVerification(){const p=new URLSearchParams(location.search),ref=p.get("reference"),token=p.get("token");if(!ref&&!token)return;$("publicVerification").hidden=false;$("trackingPanel").classList.add("hidden");$("verifyPanel").classList.add("hidden");try{const r=await getVerified(ref,token);$("publicStatus").textContent="✓ CONSIGNMENT VERIFIED";$("publicDetails").textContent=`Reference: ${r.reference}\nStatus: ${r.status}\nDate issued: ${r.date_issued||"Not available"}`}catch(e){$("publicStatus").textContent="NOT VERIFIED: "+e.message}}
-staffCheck();publicVerification();
+
+function safe(v){
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+const theme=$("themeSelect");
+let pref=localStorage.getItem("lpl-theme")||"system";
+
+function setTheme(v){
+pref=v;
+document.documentElement.dataset.theme=v==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):v;
+theme.value=v;
+localStorage.setItem("lpl-theme",v);
+}
+theme.addEventListener("change",()=>setTheme(theme.value));
+setTheme(pref);
+
+function verifyURL(ref,token){
+const u=new URL("/",location.origin);
+u.searchParams.set("reference",ref);
+u.searchParams.set("token",token);
+return u.href;
+}
+
+async function getVerified(ref,token){
+if(!ref||!token)throw Error("Reference and verification token are required.");
+const {data,error}=await db.rpc("verify_lpl_consignment",{p_reference:ref.trim().toUpperCase(),p_token:token.trim()});
+if(error)throw error;
+if(!data?.length)throw Error("Consignment not found or verification details are incorrect.");
+return data[0];
+}
+
+function showTimeline(status){
+const i=statuses.indexOf(status);
+$("timeline").innerHTML="<h3>Shipment Journey</h3>"+statuses.map((s,n)=>`<p>${n<=i?"✅":"○"} ${s}</p>`).join("");
+}
+
+async function trackParcel(){
+$("trackingResult").textContent="Checking shipment...";
+$("timeline").innerHTML="";
+try{
+const r=await getVerified($("trackingNumber").value,$("trackingToken").value);
+$("trackingResult").textContent=`Consignment: ${r.reference}\nShipment Status: ${r.status}\nDate Issued: ${r.date_issued||"Not available"}`;
+showTimeline(r.status);
+}catch(e){$("trackingResult").textContent=e.message;}
+}
+
+async function verifyConsignment(){
+try{
+const r=await getVerified($("verifyReference").value,$("verifyToken").value);
+$("verifyResult").textContent=`✓ CONSIGNMENT VERIFIED SUCCESSFULLY\nReference: ${r.reference}\nVerification ID: LPL-VERIFY-${r.reference}\nShipment Status: ${r.status}\nDate Issued: ${r.date_issued||"Not available"}`;
+}catch(e){$("verifyResult").textContent=e.message;}
+}
+
+function copyVerificationID(){
+const m=$("verifyResult").textContent.match(/Verification ID: (.+)/);
+if(!m)return alert("Verify a consignment first.");
+navigator.clipboard.writeText(m[1]).then(()=>alert("Copied."));
+}
+
+async function staffLoginAction(){
+const msg=$("staffLoginMessage");
+msg.textContent="Checking login...";
+const {error}=await db.auth.signInWithPassword({email:$("staffEmail").value.trim(),password:$("staffPassword").value});
+if(error){msg.textContent="Login failed. Check your details.";return;}
+const {data, error:ae}=await db.rpc("is_authorised_staff");
+if(ae||data!==true){
+await db.auth.signOut();
+msg.textContent="You are not authorised as staff.";
+return;
+}
+$("staffLogin").classList.add("hidden");
+$("staffArea").classList.remove("hidden");
+msg.textContent="";
+await loadPending();
+await loadLPLDrivers();
+}
+
+async function staffLogout(){
+await db.auth.signOut();
+$("staffArea").classList.add("hidden");
+$("staffLogin").classList.remove("hidden");
+}
+
+async function staffCheck(){
+const {data:{session}}=await db.auth.getSession();
+if(!session)return;
+const {data}=await db.rpc("is_authorised_staff");
+if(data===true){
+$("staffLogin").classList.add("hidden");
+$("staffArea").classList.remove("hidden");
+loadPending();
+loadLPLDrivers();
+}
+}
+
+async function registerConsignment(){
+const vals=["senderName","receiverName","parcelDescription","collectionLocation","destination"].map(id=>$(id).value.trim());
+if(vals.some(v=>!v))return $("registrationMessage").textContent="Complete all shipment details.";
+const [sender,receiver,parcel,collection,dest]=vals;
+$("registrationMessage").textContent="Registering...";
+try{
+const {data,error}=await db.rpc("create_staff_consignment",{p_sender_name:sender,p_receiver_name:receiver,p_parcel_description:parcel,p_collection_location:collection,p_destination:dest});
+if(error)throw error;
+const r=data?.[0];
+if(!r)throw Error("No receipt was returned.");
+$("receipt").classList.remove("hidden");
+$("receiptReference").textContent=r.reference;
+$("receiptSender").textContent=r.sender_name;
+$("receiptReceiver").textContent=r.receiver_name;
+$("receiptParcel").textContent=r.parcel_description;
+$("receiptCollection").textContent=r.collection_location;
+$("receiptDestination").textContent=r.destination;
+$("receiptDate").textContent=r.date_issued;
+const q=$("receiptQR");
+q.innerHTML="";
+new QRCode(q,{text:verifyURL(r.reference,r.verification_token),width:170,height:170});
+$("staffReference").value=r.reference;
+$("registrationMessage").textContent="Registered: "+r.reference;
+}catch(e){$("registrationMessage").textContent="Registration failed: "+e.message;}
+}
+
+async function loadPending(){
+const box=$("pendingList");
+box.textContent="Loading...";
+const {data,error}=await db.from("Consignment").select("reference,status,approval_status,collection_location,destination,created_at").eq("approval_status","Pending").order("created_at",{ascending:false});
+if(error){box.textContent="Could not load pending shipments: "+error.message;return;}
+if(!data?.length){box.textContent="No shipments awaiting approval.";return;}
+box.innerHTML=data.map(r=>`<div class="card"><b>${safe(r.reference)}</b><p>Delivery status: ${safe(r.status)}</p><p>From: ${safe(r.collection_location)} → To: ${safe(r.destination)}</p><button onclick="decideShipment('${safe(r.reference)}','Approved')">APPROVE</button><button onclick="decideShipment('${safe(r.reference)}','Rejected')">REJECT</button></div>`).join("");
+}
+
+async function decideShipment(ref,decision){
+if(!confirm(`${decision} shipment ${ref}?`))return;
+const {data,error}=await db.from("Consignment").update({approval_status:decision}).eq("reference",ref).eq("approval_status","Pending").select("reference").maybeSingle();
+if(error){alert("Approval update failed: "+error.message);return;}
+if(!data){alert("Shipment was not found or is no longer pending.");return;}
+alert(`${ref} ${decision.toLowerCase()}.`);
+await loadPending();
+}
+
+async function updateShipment(){
+const ref=$("staffReference").value.trim().toUpperCase();
+const status=$("staffStatus").value;
+if(!ref)return $("staffUpdateMessage").textContent="Enter a reference.";
+const {data:ok,error:ae}=await db.rpc("is_authorised_staff");
+if(ae||ok!==true)return $("staffUpdateMessage").textContent="Staff authorisation required.";
+const {data,error}=await db.from("Consignment").update({status}).eq("reference",ref).select("reference").maybeSingle();
+$("staffUpdateMessage").textContent=error?"Update failed: "+error.message:!data?"Shipment not found.":`Shipment ${ref} updated to ${status}.`;
+}
+
+/* LPL DRIVER ACCOUNT MANAGEMENT */
+
+async function registerLPLDriver(){
+const msg=$("driverAdminMessage");
+const full_name=$("newDriverName").value.trim();
+const phone=$("newDriverPhone").value.trim();
+const email=$("newDriverEmail").value.trim();
+const password=$("newDriverPassword").value;
+
+if(!full_name||!email||!password){
+msg.textContent="Enter the driver's name, email and temporary password.";
+return;
+}
+if(password.length<8){
+msg.textContent="Use a temporary password of at least 8 characters.";
+return;
+}
+
+msg.textContent="Creating driver account...";
+const {data:{session}}=await db.auth.getSession();
+if(!session){
+msg.textContent="Your staff session has expired. Log in again.";
+return;
+}
+
+try{
+const response=await fetch(DRIVER_ADMIN_URL,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+session.access_token
+},
+body:JSON.stringify({full_name,phone,email,password})
+});
+
+const result=await response.json();
+if(!response.ok)throw Error(result.error||result.message||"Driver account creation failed.");
+
+msg.textContent="Driver account created successfully for "+full_name+". Share the login email and temporary password securely with the driver.";
+
+$("newDriverName").value="";
+$("newDriverPhone").value="";
+$("newDriverEmail").value="";
+$("newDriverPassword").value="";
+
+await loadLPLDrivers();
+}catch(e){
+msg.textContent="Could not create driver: "+e.message;
+}
+}
+
+async function loadLPLDrivers(){
+const box=$("driverList");
+const sel=$("driverSelect");
+box.textContent="Loading drivers...";
+
+const {data,error}=await db.from("driver_profiles").select("id,full_name,phone,is_active").order("full_name");
+
+if(error){
+box.textContent="Could not load drivers: "+error.message;
+return;
+}
+
+const active=(data||[]).filter(d=>d.is_active);
+
+sel.innerHTML='<option value="">Choose an active driver</option>'+
+active.map(d=>'<option value="'+safe(d.id)+'">'+safe(d.full_name)+(d.phone?' — '+safe(d.phone):'')+'</option>').join("");
+
+box.innerHTML=!data?.length?"No driver accounts have been created yet.":data.map(d=>'<div class="card"><b>'+safe(d.full_name)+'</b><p>'+safe(d.phone||"No phone number")+' · '+(d.is_active?"Active":"Inactive")+'</p></div>').join("");
+}
+
+async function assignLPLDriver(){
+const ref=$("staffReference").value.trim().toUpperCase();
+const driver=$("driverSelect").value;
+const msg=$("driverAssignmentMessage");
+
+if(!ref){
+msg.textContent="Enter the shipment reference in the Manage a shipment section above.";
+return;
+}
+if(!driver){
+msg.textContent="Choose an active driver.";
+return;
+}
+
+msg.textContent="Assigning driver...";
+const {data,error}=await db.rpc("staff_assign_driver",{p_reference:ref,p_driver_id:driver});
+
+msg.textContent=error?"Assignment failed: "+error.message:"Driver successfully assigned to shipment "+ref+".";
+}
+
+async function revokeLPLDriver(){
+const ref=$("staffReference").value.trim().toUpperCase();
+const msg=$("driverAssignmentMessage");
+
+if(!ref){
+msg.textContent="Enter a shipment reference first.";
+return;
+}
+if(!confirm("Revoke the active LPL Driver assignment for "+ref+"?"))return;
+
+const {error}=await db.rpc("staff_revoke_driver_assignment",{p_reference:ref});
+
+msg.textContent=error?"Could not revoke assignment: "+error.message:"Active driver assignment revoked for "+ref+".";
+}
+
+/* EXISTING TEMPORARY DRIVER GPS LINKS */
+
+async function createDriverLink(){
+const ref=$("staffReference").value.trim().toUpperCase();
+if(!ref)return $("driverLinkMessage").textContent="Enter the approved shipment reference above.";
+$("driverLinkMessage").textContent="Generating private link...";
+const {data,error}=await db.rpc("staff_create_driver_tracking_link",{p_reference:ref});
+if(error){$("driverLinkMessage").textContent="Could not create link: "+error.message;return;}
+if(!data){$("driverLinkMessage").textContent="No token was returned.";return;}
+const url=new URL("driver.html",location.href);
+url.searchParams.set("token",data);
+$("driverLinkOutput").value=url.href;
+$("driverLinkMessage").textContent="Private driver link generated. Send it only to the assigned driver.";
+}
+
+async function revokeDriverLink(){
+const ref=$("staffReference").value.trim().toUpperCase();
+if(!ref)return $("driverLinkMessage").textContent="Enter a shipment reference.";
+const {error}=await db.rpc("staff_revoke_driver_tracking_link",{p_reference:ref});
+$("driverLinkMessage").textContent=error?"Could not revoke link: "+error.message:"Active driver link revoked.";
+$("driverLinkOutput").value="";
+}
+
+function copyDriverLink(){
+if(!$("driverLinkOutput").value)return alert("Generate a link first.");
+navigator.clipboard.writeText($("driverLinkOutput").value).then(()=>alert("Driver link copied."));
+}
+
+async function publicVerification(){
+const p=new URLSearchParams(location.search);
+const ref=p.get("reference");
+const token=p.get("token");
+if(!ref&&!token)return;
+$("publicVerification").hidden=false;
+$("trackingPanel").classList.add("hidden");
+$("verifyPanel").classList.add("hidden");
+try{
+const r=await getVerified(ref,token);
+$("publicStatus").textContent="✓ CONSIGNMENT VERIFIED";
+$("publicDetails").textContent=`Reference: ${r.reference}\nStatus: ${r.status}\nDate issued: ${r.date_issued||"Not available"}`;
+}catch(e){
+$("publicStatus").textContent="NOT VERIFIED: "+e.message;
+}
+}
+
+staffCheck();
+publicVerification();
 </script>
-</body></html>
+</body>
+</html>
